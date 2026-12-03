@@ -78,6 +78,32 @@ static int g_volume = 100;              /* percent, 0..200; kept between files *
 /* How the picture is put on the screen; kept between files. */
 enum { PICTURE_FIT, PICTURE_FILL, PICTURE_STRETCH };
 static int g_picture = PICTURE_FIT;
+static int g_flip_h, g_flip_v;          /* the picture as in a mirror, upside down */
+
+/* Turns the picture in a rectangle of the buffer around, in place. */
+static void flip_picture(uint32_t *fb, int W, int x, int y, int w, int h, int across, int down)
+{
+    if (across) {
+        for (int row = 0; row < h; row++) {
+            uint32_t *a = fb + (size_t)(y + row) * W + x, *b = a + w - 1;
+            for (; a < b; a++, b--) {
+                uint32_t t = *a;
+                *a = *b;
+                *b = t;
+            }
+        }
+    }
+    if (down) {
+        for (int row = 0; row < h / 2; row++) {
+            uint32_t *a = fb + (size_t)(y + row) * W + x, *b = fb + (size_t)(y + h - 1 - row) * W + x;
+            for (int col = 0; col < w; col++) {
+                uint32_t t = a[col];
+                a[col] = b[col];
+                b[col] = t;
+            }
+        }
+    }
+}
 
 /* Kept from one run of the program to the next, in settings.txt. */
 static int g_repeat;                    /* at its end the video starts again */
@@ -1137,10 +1163,12 @@ static uint64_t pause_menu(PauseMenu *m, const uint32_t *frame)
     static const char *const PICTURE[] = { "Fit: the whole picture", "Fill: no borders, edges cut off",
                                            "Stretch: no borders, shape changed" };
     static const char *const KEYS[] = { "Left / Right", "Page Down / Page Up", "Home", "Up / Down",
-                                        "Space, Esc, right click", "A", "S", "I", "F, F11", "F3" };
+                                        "Space, Esc, right click", "A", "S", "I", "H / V", "F, F11",
+                                        "F3" };
     static const char *const DOES[] = { "10 seconds back / forward", "10 minutes back / forward",
                                         "Back to the start", "Volume", "Pause, this menu", "Next audio track",
-                                        "Next subtitle", "Diagnostics line", "Full screen", "Open a video" };
+                                        "Next subtitle", "Diagnostics line", "Flip horizontally / vertically",
+                                        "Full screen", "Open a video" };
     int W = plat_width(), H = plat_height(), sel = 0;
     uint64_t t0 = plat_time_us();
     uint32_t *still = malloc((size_t)W * H * sizeof(*still));
@@ -1205,9 +1233,25 @@ static uint64_t pause_menu(PauseMenu *m, const uint32_t *frame)
             if (pick >= 0 && m->n_audio > 0 && m->audio_now >= 0)
                 m->audio_pick = m->audio_tracks[pick] != m->audio_now ? m->audio_tracks[pick] : -1;
         } else if (pick == PICTURE_MODE) {          /* the film shows it once it runs again */
-            pick = menu_pick(&behind, "Picture", PICTURE, 3, g_picture);
-            if (pick >= 0)
-                g_picture = pick;
+            int at = g_picture;
+            for (;;) {                              /* a shape is chosen and done; the flips are switches */
+                const char *const picture_items[5] = {
+                    PICTURE[0], PICTURE[1], PICTURE[2],
+                    g_flip_h ? "Flip horizontally: yes" : "Flip horizontally: no",
+                    g_flip_v ? "Flip vertically: yes" : "Flip vertically: no" };
+                pick = menu_pick(&behind, "Picture", picture_items, 5, at);
+                if (pick < 0)
+                    break;
+                at = pick;
+                if (pick < 3) {
+                    g_picture = pick;
+                    break;
+                }
+                if (pick == 3)
+                    g_flip_h = !g_flip_h;
+                else
+                    g_flip_v = !g_flip_v;
+            }
         } else if (pick == FIT_WINDOW) {            /* switched on: the window takes the video's size now */
             g_fit_window = !g_fit_window;
             settings_save();
@@ -1217,7 +1261,7 @@ static uint64_t pause_menu(PauseMenu *m, const uint32_t *frame)
             g_repeat = !g_repeat;
             settings_save();
         } else {                                    /* Help */
-            menu_table(&behind, "Help", KEYS, DOES, 10);
+            menu_table(&behind, "Help", KEYS, DOES, 11);
         }
     }
     free(still);
@@ -1483,6 +1527,13 @@ int player_run(const char *path, double max_seconds, PlayerStats *stats)
             menu_wanted = now;                      /* opens over the next picture */
         if (pressed & PAD_TRIANGLE)
             show_stats = !show_stats;
+        if (pressed & (PAD_FLIP_H | PAD_FLIP_V)) {  /* the picture in a mirror, or upside down */
+            if (pressed & PAD_FLIP_H) g_flip_h = !g_flip_h;
+            if (pressed & PAD_FLIP_V) g_flip_v = !g_flip_v;
+            snprintf(note, sizeof(note), " Flipped: %s ", g_flip_h && g_flip_v ? "horizontally and vertically"
+                     : g_flip_h ? "horizontally" : g_flip_v ? "vertically" : "no");
+            note_until = now + 2000000;
+        }
 
         /* Square: next sound track. It takes effect through a seek to where we are. */
         int audio_switch = -1;
@@ -1764,6 +1815,8 @@ int player_run(const char *path, double max_seconds, PlayerStats *stats)
             }
         }
         sws_scale(scaler.sws, src, f->linesize, 0, scaler.crop_h, dst, dst_stride);
+        if (g_flip_h || g_flip_v)                   /* before anything is drawn over the picture */
+            flip_picture(fb, W, scaler.dst_x, scaler.dst_y, scaler.dst_w, scaler.dst_h, g_flip_h, g_flip_v);
         double conv_ms = (double)(plat_time_us() - t0) / 1000.0;
         convert_total += conv_ms;
         av_frame_free(&qf.frame);

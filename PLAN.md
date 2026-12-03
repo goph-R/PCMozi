@@ -155,6 +155,7 @@ the time spent, and scaling on several threads is the remedy if it is needed.
 | A | Square | next audio track | |
 | S | OPTIONS | next subtitle, then off | |
 | I | Triangle | diagnostics line | |
+| H / V | | flip the picture horizontally / vertically | |
 | F3 | | open another video | open another video |
 | F, F11, Alt+Enter, double click | | full screen on / off | full screen on / off |
 | Q, closing the window | | quit, position remembered | quit |
@@ -171,7 +172,7 @@ The pause menu:
 |---|---|
 | Subtitles | off, the subtitle file, or one of the tracks |
 | Audio | one of the audio tracks |
-| Picture | Fit, Fill or Stretch |
+| Picture | Fit, Fill or Stretch; Flip horizontally and Flip vertically, each no / yes |
 | Fit window: no / yes | yes: the window takes the video's own size, now and whenever a video starts (smaller if the screen has no room) |
 | Repeat: no / yes | yes: the video starts again at its end |
 | Help | the keys |

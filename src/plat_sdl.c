@@ -223,6 +223,8 @@ static unsigned key_button(SDL_Scancode code)
     case SDL_SCANCODE_PAGEUP:   return PAD_R1;
     case SDL_SCANCODE_S:        return PAD_OPTIONS;
     case SDL_SCANCODE_HOME:     return PAD_HOME;
+    case SDL_SCANCODE_H:        return PAD_FLIP_H;
+    case SDL_SCANCODE_V:        return PAD_FLIP_V;
     default:                    return 0;
     }
 }

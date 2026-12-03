@@ -12,6 +12,7 @@
  *   PLAYER_KEYS       scripted buttons, e.g. "d d x 5000 o": u d l r = arrows,
  *                     x o t s = cross (Enter), circle (Esc), triangle (I), square (A),
  *                     p = OPTIONS (S), L R = L1/R1 (Page Down / Up), h = Home,
+ *                     H V = flip horizontally / vertically,
  *                     f = F3 (the file dialog), w W = the mouse wheel down / up,
  *                     mX:Y cX:Y kX:Y = the pointer moves to, clicks at, right
  *                     clicks at X, Y thousandths of the window's width and
@@ -204,6 +205,8 @@ unsigned plat_pad(void)
         int cx = 0, cy = 0;
         switch (*p++) {
         case 'h': button = PAD_HOME; break;
+        case 'H': button = PAD_FLIP_H; break;
+        case 'V': button = PAD_FLIP_V; break;
         case 'f': case 'w': case 'W': break;
         case 'm': case 'c': case 'k': {
             int used = 0;

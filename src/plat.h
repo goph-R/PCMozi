@@ -53,6 +53,8 @@ void      plat_audio_write(const int16_t *pcm);
 #define PAD_R1        0x0200u     /* Page Up */
 #define PAD_OPTIONS   0x0400u     /* S */
 #define PAD_HOME      0x0800u     /* Home; the controller's Back button */
+#define PAD_FLIP_H    0x1000u     /* H */
+#define PAD_FLIP_V    0x2000u     /* V */
 unsigned  plat_pad(void);
 
 /* What the mouse did since the last call, as seen by plat_pad(): a mask of
