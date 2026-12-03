@@ -532,6 +532,30 @@ static void *video_thread(void *arg)
 
 /* --- audio thread ------------------------------------------------------- */
 
+/* Sound that simply stops, or starts, in the middle of a wave is heard as a
+ * click. Whenever the flow of sound breaks off (pause, jump, the end of the
+ * program), one more short piece is played that leads from the last sample
+ * down to silence; the first piece after a break fades in. */
+typedef struct {
+    int16_t last[2];            /* the last sample given to the device, left and right */
+    int     fresh;              /* the next piece is the first after a break */
+} Declick;
+
+static void declick_tail(Declick *d)
+{
+    int16_t ramp[AUDIO_GRAIN * 2];
+
+    d->fresh = 1;
+    if (!d->last[0] && !d->last[1])
+        return;
+    for (int i = 0; i < AUDIO_GRAIN; i++) {
+        ramp[i * 2] = (int16_t)(d->last[0] * (AUDIO_GRAIN - 1 - i) / AUDIO_GRAIN);
+        ramp[i * 2 + 1] = (int16_t)(d->last[1] * (AUDIO_GRAIN - 1 - i) / AUDIO_GRAIN);
+    }
+    d->last[0] = d->last[1] = 0;
+    plat_audio_write(ramp);
+}
+
 static void *audio_thread(void *arg)
 {
     int my_idx = P.aidx;
@@ -546,6 +570,7 @@ static void *audio_thread(void *arg)
     int cap = 0, rd = 0, buffered = 0;   /* in stereo frames */
     double buf_pts = NAN;                /* timestamp of buf[rd] */
     int stop = 0, my_serial = 0;
+    Declick declick = { { 0, 0 }, 1 };
     (void)arg;
 
     while (!stop) {
@@ -555,6 +580,7 @@ static void *audio_thread(void *arg)
         if (got < 0)
             break;
         if (serial != my_serial) {                  /* a seek happened: forget what was buffered */
+            declick_tail(&declick);
             pthread_mutex_lock(&P.lock);
             int idx = P.aidx;
             pthread_mutex_unlock(&P.lock);
@@ -629,25 +655,35 @@ static void *audio_thread(void *arg)
 
             while (buffered >= AUDIO_GRAIN) {
                 pthread_mutex_lock(&P.lock);
+                if (P.paused && !P.quit && P.serial == my_serial) {     /* about to fall silent */
+                    pthread_mutex_unlock(&P.lock);
+                    declick_tail(&declick);
+                    pthread_mutex_lock(&P.lock);
+                }
                 while (P.paused && !P.quit && P.serial == my_serial)
                     pthread_cond_wait(&P.cond, &P.lock);
                 stop = P.quit;
                 stale = P.serial != my_serial;      /* a seek overtook this sound */
                 pthread_mutex_unlock(&P.lock);
-                if (stop || stale)
+                if (stop || stale) {
+                    declick_tail(&declick);
                     break;
-
-                int volume = g_volume;
-                if (volume == 100) {
-                    plat_audio_write(buf + rd * 2);
-                } else {                            /* scale a copy, limiting instead of wrapping */
-                    int16_t scaled[AUDIO_GRAIN * 2];
-                    for (int i = 0; i < AUDIO_GRAIN * 2; i++) {
-                        int v = buf[rd * 2 + i] * volume / 100;
-                        scaled[i] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
-                    }
-                    plat_audio_write(scaled);
                 }
+
+                /* A copy: at the chosen volume (limiting instead of
+                 * wrapping), and fading in after a break. */
+                int16_t piece[AUDIO_GRAIN * 2];
+                int volume = g_volume;
+                for (int i = 0; i < AUDIO_GRAIN * 2; i++) {
+                    int v = buf[rd * 2 + i] * volume / 100;
+                    if (declick.fresh)
+                        v = v * (i / 2 + 1) / AUDIO_GRAIN;
+                    piece[i] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
+                }
+                declick.fresh = 0;
+                declick.last[0] = piece[AUDIO_GRAIN * 2 - 2];
+                declick.last[1] = piece[AUDIO_GRAIN * 2 - 1];
+                plat_audio_write(piece);
                 rd += AUDIO_GRAIN;
                 buffered -= AUDIO_GRAIN;
 
@@ -671,6 +707,7 @@ static void *audio_thread(void *arg)
             break;
     }
 
+    declick_tail(&declick);                         /* however the sound came to its end */
     av_frame_free(&frame);
     swr_free(&swr);
     av_channel_layout_uninit(&in_layout);

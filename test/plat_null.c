@@ -125,6 +125,8 @@ static void resize_if_due(void)
     g_h = h;
 }
 
+void plat_shutdown(void) { }                        /* the WAV file is finished at exit */
+
 double plat_scale(void)
 {
     double scale = getenv("PLAYER_SCALE") ? atof(getenv("PLAYER_SCALE")) : 1.0;

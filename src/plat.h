@@ -13,6 +13,10 @@
 /* Opens the window and the sound device. Returns 0 on success. */
 int       plat_init(void);
 
+/* Closes the sound device and the window, after the sound that was still
+ * queued has been played. The last call before the program ends. */
+void      plat_shutdown(void);
+
 /* The size of the picture in pixels: the inside of the window. It changes
  * only inside plat_flip(), so one picture is always drawn at one size. */
 int       plat_width(void);

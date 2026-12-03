@@ -90,5 +90,6 @@ int main(int argc, char **argv)
         play(path, argc > 2 && have == 1 ? atof(argv[2]) : 0);
         have = plat_dialog_result(path, sizeof(path)) > 0 ? 2 : 0;   /* chosen with F3 meanwhile */
     }
+    plat_shutdown();
     return 0;
 }

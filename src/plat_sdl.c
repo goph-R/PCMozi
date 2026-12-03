@@ -116,6 +116,21 @@ int plat_init(void)
     return 0;
 }
 
+void plat_shutdown(void)
+{
+    /* What is queued ends in silence (the player sees to that). Let it be
+     * played before the device goes: a device closed in the middle of a
+     * sound is heard. */
+    if (g_audio) {
+        for (int i = 0; i < 100 && SDL_GetAudioStreamQueued(g_audio) > 0; i++)
+            SDL_Delay(2);
+        SDL_Delay(60);                              /* the device's own buffer */
+        SDL_DestroyAudioStream(g_audio);
+        g_audio = NULL;
+    }
+    SDL_Quit();
+}
+
 double plat_scale(void)
 {
     float scale = g_window ? SDL_GetWindowDisplayScale(g_window) : 0.0f;
