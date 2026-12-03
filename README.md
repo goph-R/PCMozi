@@ -43,8 +43,9 @@ build/pcmozi               # start picture; F3 opens the file dialog
 | F, F11, Alt+Enter, double click | | full screen on / off | full screen on / off |
 | Q, closing the window | | quit, position remembered | quit |
 
-The mouse: moving it shows the overlay, and a click on the position bar jumps
-to that place of the video. In the menu the line under the pointer is chosen
+The mouse: moving it to the bottom of the window (from the position bar's
+place down to the edge) shows the overlay until it moves away again, and a
+click on the position bar jumps to that place of the video. In the menu the line under the pointer is chosen
 with a click, the wheel moves a long list, and a click beside the menu goes
 back.
 

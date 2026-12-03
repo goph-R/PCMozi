@@ -1375,6 +1375,7 @@ int player_run(const char *path, double max_seconds, PlayerStats *stats)
     int rewind = 0;                                 /* back to the start, asked for by Home or by "Repeat" */
     int restarts = 0;                               /* in a row without a picture: a video that cannot start again */
     int fitted = 0;                                 /* the window was given the video's size once */
+    int hovering = 0;                               /* the pointer moved into the bottom strip and is still there */
 
     if (resume_at > 0.0) {                          /* say so, and show where that is */
         char at[32];
@@ -1402,22 +1403,31 @@ int player_run(const char *path, double max_seconds, PlayerStats *stats)
         if (plat_leave())                           /* the window was closed or another video chosen: */
             break;                                  /* leave, remembering the place */
 
-        /* The mouse: moving it brings the overlay up, a click on the
-         * position bar jumps to that place of the video, a right click
-         * pauses and opens the menu. */
-        int mouse_x = 0, mouse_y = 0;
+        /* The mouse: a click on the position bar jumps to that place of
+         * the video, a right click pauses and opens the menu. The overlay
+         * is up while the pointer is in the bottom strip of the window,
+         * from just above the position bar's place down to the edge: from
+         * the moment it moves there until it moves away. Moving it
+         * anywhere else leaves the picture alone. */
+        int mouse_x = 0, mouse_y = 0, bar_x, bar_y, bar_w, bar_h;
         unsigned mouse = plat_mouse(&mouse_x, &mouse_y);
         double jump_to = NAN;
-        if (mouse)
-            bar_until = now + 3000000;
+        overlay_bar(plat_width(), plat_height(), &bar_x, &bar_y, &bar_w, &bar_h);
+        int on_bar = mouse_x >= bar_x && mouse_x < bar_x + bar_w &&
+                     mouse_y >= bar_y - bar_h / 2 && mouse_y < bar_y + bar_h + bar_h / 2;
+        int in_strip = mouse_x >= 0 && mouse_x < plat_width() &&
+                       mouse_y >= bar_y - bar_h / 2 && mouse_y < plat_height();
+        if (mouse & (MOUSE_MOVED | MOUSE_CLICKED)) {
+            if (hovering && !in_strip)
+                bar_until = 0;                      /* moved away: down at once */
+            hovering = in_strip;
+        }
+        if (hovering && bar_until < now + 250000)
+            bar_until = now + 250000;               /* stays up as long as the pointer is there */
         if ((mouse & MOUSE_RIGHT) && !menu_wanted)
             menu_wanted = now;                      /* opens over the next picture */
-        if ((mouse & MOUSE_CLICKED) && duration > 0 && !isnan(origin)) {
-            int bx, by, bw, bh;
-            overlay_bar(plat_width(), plat_height(), &bx, &by, &bw, &bh);
-            if (mouse_x >= bx && mouse_x < bx + bw && mouse_y >= by - bh / 2 && mouse_y < by + bh + bh / 2)
-                jump_to = origin + duration * (mouse_x - bx) / bw;
-        }
+        if ((mouse & MOUSE_CLICKED) && on_bar && duration > 0 && !isnan(origin))
+            jump_to = origin + duration * (mouse_x - bar_x) / bar_w;
         unsigned pressed = pad & ~pad_prev;
         double step = 0.0;
         const unsigned repeating = PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT;
@@ -1487,6 +1497,7 @@ int player_run(const char *path, double max_seconds, PlayerStats *stats)
                 break;
             pad_prev = plat_pad();
             plat_mouse(&mouse_x, &mouse_y);         /* the clicks in the menu were the menu's */
+            hovering = 0;
             bar_until = plat_time_us() + 3000000;
             scaler.clear_pending = 2;
             continue;
@@ -1748,6 +1759,7 @@ int player_run(const char *path, double max_seconds, PlayerStats *stats)
                 break;
             pad_prev = plat_pad();
             plat_mouse(&mouse_x, &mouse_y);         /* the clicks in the menu were the menu's */
+            hovering = 0;
             bar_until = plat_time_us() + 3000000;
             scaler.clear_pending = 2;
             overlay_sig = ~0u;

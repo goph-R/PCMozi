@@ -294,6 +294,10 @@ unsigned plat_pad(void)
             pointer_at(e.motion.x, e.motion.y);
             g_mouse |= MOUSE_MOVED;
             break;
+        case SDL_EVENT_WINDOW_MOUSE_LEAVE:          /* gone from the window: it is nowhere of ours */
+            g_ptr_x = g_ptr_y = -1;
+            g_mouse |= MOUSE_MOVED;
+            break;
         case SDL_EVENT_MOUSE_WHEEL:
             if (e.wheel.y > 0)
                 g_mouse |= MOUSE_WHEEL_UP;
