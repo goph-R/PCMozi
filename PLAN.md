@@ -237,6 +237,59 @@ as whole font files.
   "Fit window" are remembered already)
 - a macOS build
 
+## Idea: one player for Orbis Mozi and PCMozi
+
+Not decided; written down on 2026-12-03 to come back to.
+
+Today the two projects share no files: PCMozi's player was copied from Orbis
+Mozi and has moved on. The idea is to keep the player in one place: in the
+OrbisMozi repository, with PCMozi taking it in as a git submodule pinned to a
+commit, so that a change in Orbis Mozi cannot break PCMozi until PCMozi
+chooses to update.
+
+Worth doing only if Orbis Mozi gets further releases and can be tested on the
+console again afterwards. If it stays at 1.0.0, leave the two as they are.
+
+The more general player is PCMozi's (any picture size, mouse, Repeat,
+settings, sound without clicks), so the work is carrying that version back
+into Orbis Mozi, not the other way round.
+
+Shared (about 2,800 lines): the player, the pause menu, subtitles (text,
+picture, `.srt`), the overlay, text drawing.
+
+Stays separate:
+
+- Orbis Mozi: the PS4 back end, the file list, network shares, the share
+  form, the on-screen keyboard
+- PCMozi: the SDL back end, the start picture, the file dialog
+
+Has to become adjustable, because the two differ:
+
+| Thing | Orbis Mozi | PCMozi | How |
+|---|---|---|---|
+| Reading the file | local or SMB | local | the player takes an optional "open this path" hook |
+| Picture size | 720 or 1080 lines | the window | `plat_fit_window()` picks the screen mode on the PS4 |
+| Pause menu lines | needs Exit | has Fit window | the back end says which lines apply |
+| Help text | controller names | key names | the back end supplies the table |
+| Mouse, file dialog | none | yes | the PS4 back end answers "nothing" |
+| Fonts | ready-made glyph files | font files, any size | font files on both is simplest and drops two build scripts; the text on the PS4 may look slightly different |
+
+What Orbis Mozi would gain at once: Repeat, remembered settings, sound that
+does not click when it breaks off (the PS4 very likely has that click too;
+not checked), and every later fix to the player.
+
+Cost and risk: about a day of work. The logic can be checked on Linux with
+the test program (Orbis Mozi's `make host`), but nothing can be run on the
+PS4 from the development machine: a released, working 1.0.0 gets its player
+replaced, and the test on the console is the main risk.
+
+In two steps, so that Orbis Mozi is confirmed on the console before PCMozi
+depends on it:
+
+1. Move the shared player into Orbis Mozi (PCMozi's version, with the
+   adjustable parts above); test on the PS4.
+2. Switch PCMozi to the submodule and delete its own copies.
+
 ## Decisions
 
 1. SDL 3, built by CMake when it is not installed.
