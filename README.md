@@ -81,5 +81,6 @@ described at the top of [test/plat_null.c](test/plat_null.c).
 
 PCMozi is under the [MIT licence](LICENSE). It uses FFmpeg (LGPL or GPL,
 depending on the build), SDL 3 (zlib), stb_truetype and stb_image (public
-domain), and the fonts DejaVu Sans Bold and Noto Sans (SIL Open Font
-License 1.1), which are linked into the program.
+domain), and two fonts that are linked into the program: DejaVu Sans Bold
+(Bitstream Vera licence) and Noto Sans (SIL Open Font License 1.1). Their
+licence texts are in [assets/fonts](assets/fonts).
