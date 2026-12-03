@@ -58,7 +58,6 @@ The pause menu:
 | Fit window: no / yes | yes: the window takes the video's own size, now and whenever a video starts (smaller if the screen has no room) |
 | Repeat: no / yes | yes: the video starts again at its end |
 | Help | the keys |
-| Exit | leaves the video |
 
 "Fit window" and "Repeat" are remembered for the next run.
 

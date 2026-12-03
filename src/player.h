@@ -9,8 +9,8 @@ typedef struct {
     double max_abs_av_diff_ms;  /* worst video-vs-audio offset when shown  */
 } PlayerStats;
 
-/* Plays one file until it ends, the user leaves it through the pause menu,
- * it has to make room (see plat_leave), or max_seconds have passed (if > 0). Returns 0 on success, negative if the file could not be played. */
+/* Plays one file until it ends, it has to make room (see plat_leave), or
+ * max_seconds have passed (if > 0). Returns 0 on success, negative if the file could not be played. */
 int player_run(const char *path, double max_seconds, PlayerStats *stats);
 
 #endif

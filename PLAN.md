@@ -23,7 +23,7 @@ Everything the player part of Orbis Mozi does today:
 - plays MKV, MP4, AVI, WebM and the rest through FFmpeg, sound as the master clock
 - jumps of 10 seconds and 10 minutes, volume up to 200%
 - the overlay: position bar, times, subtitle and audio track in use
-- the pause menu: Subtitles, Audio, Picture, Fit window, Repeat, Help, Exit
+- the pause menu: Subtitles, Audio, Picture, Fit window, Repeat, Help
 - text subtitles inside the file, picture subtitles (Blu-ray, DVD, DVB), and an
   `.srt` file beside the video
 - a choice between audio tracks
@@ -48,8 +48,8 @@ keyboard, the menu backdrop.
 
 | Started as | What happens |
 |---|---|
-| `pcmozi film.mkv` | plays the file; quits when it ends or on Exit |
-| `pcmozi` | shows the start picture; F3 opens the file open dialog; after the video ends or on Exit the start picture is back; Q or closing the window quits |
+| `pcmozi film.mkv` | plays the file; quits when it ends |
+| `pcmozi` | shows the start picture; F3 opens the file open dialog; after the video ends the start picture is back; Q or closing the window quits |
 
 F3 also works while a video plays: the video goes on until a file is chosen,
 then the chosen one is played.
@@ -174,7 +174,6 @@ The pause menu:
 | Fit window: no / yes | yes: the window takes the video's own size, now and whenever a video starts (smaller if the screen has no room) |
 | Repeat: no / yes | yes: the video starts again at its end |
 | Help | the keys |
-| Exit | leaves the video |
 
 "Fit window" and "Repeat" are remembered for the next run.
 
@@ -253,3 +252,5 @@ as whole font files.
 9. The Windows build is put off.
 10. The window, the menu and the overlay follow the system's size setting;
     "Fit window" does not.
+11. No "Exit" in the pause menu: closing the window (or Q) ends the
+    program, F3 opens another video.

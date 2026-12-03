@@ -1096,7 +1096,7 @@ typedef struct {
  * microseconds: the clocks stood still meanwhile. */
 static uint64_t pause_menu(PauseMenu *m, const uint32_t *frame)
 {
-    enum { SUBTITLES, AUDIO, PICTURE_MODE, FIT_WINDOW, REPEAT, HELP, EXIT, MAIN_COUNT };
+    enum { SUBTITLES, AUDIO, PICTURE_MODE, FIT_WINDOW, REPEAT, HELP, MAIN_COUNT };
     static const char *const PICTURE[] = { "Fit: the whole picture", "Fill: no borders, edges cut off",
                                            "Stretch: no borders, shape changed" };
     static const char *const KEYS[] = { "Left / Right", "Page Down / Page Up", "Home", "Up / Down",
@@ -1131,7 +1131,7 @@ static uint64_t pause_menu(PauseMenu *m, const uint32_t *frame)
     for (;;) {
         const char *const main_items[MAIN_COUNT] = {
             "Subtitles", "Audio", "Picture", g_fit_window ? "Fit window: yes" : "Fit window: no",
-            g_repeat ? "Repeat: yes" : "Repeat: no", "Help", "Exit" };
+            g_repeat ? "Repeat: yes" : "Repeat: no", "Help" };
         int n = 0, cur = 0, pick = menu_pick(&behind, "Paused", main_items, MAIN_COUNT, sel);
 
         if (plat_leave()) {                         /* the window was closed, or another video was chosen */
@@ -1179,11 +1179,8 @@ static uint64_t pause_menu(PauseMenu *m, const uint32_t *frame)
         } else if (pick == REPEAT) {
             g_repeat = !g_repeat;
             settings_save();
-        } else if (pick == HELP) {
+        } else {                                    /* Help */
             menu_table(&behind, "Help", KEYS, DOES, 10);
-        } else {                                    /* Exit */
-            m->leave = 1;
-            break;
         }
     }
     free(still);
