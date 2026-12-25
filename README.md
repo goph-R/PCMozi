@@ -2,7 +2,10 @@
 
 A small video player for Linux and Windows: one window, one video. It is the
 player part of [Orbis Mozi](https://github.com/goph-R/OrbisMozi), the video
-player for the PlayStation 4, with a window around it.
+player for the PlayStation 4, with a window around it. The player itself is
+shared: it is Orbis Mozi's `player/` folder, taken in here as a git
+submodule (`orbismozi/`); this repository adds the window, the start picture
+and the file dialog.
 
 It runs on Linux. A Windows build is planned for later. The plan and its
 state are in [PLAN.md](PLAN.md).
@@ -14,9 +17,14 @@ sudo apt install cmake ninja-build gcc pkg-config \
                  libavcodec-dev libavformat-dev libswscale-dev libswresample-dev libavutil-dev \
                  libasound2-dev libpulse-dev libpipewire-0.3-dev \
                  libxcursor-dev libxrandr-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev
+git submodule update --init          # the shared player, once after cloning
 cmake -S . -B build -G Ninja
 cmake --build build
 ```
+
+To build against another copy of the player (a working copy of Orbis Mozi,
+for a change that touches both), add `-DMOZI_PLAYER=/path/to/OrbisMozi/player`
+to the first `cmake` line.
 
 SDL 3 is used if it is installed; otherwise the first build downloads it and
 builds it into the program.
@@ -76,7 +84,7 @@ log of the last run (`log.txt`) are kept in `~/.local/share/PCMozi`.
 
 `build/pcmozi_test` is the same player without a window or a sound card: keys
 come from a script, pictures and sound go to files. The settings are
-described at the top of [test/plat_null.c](test/plat_null.c).
+described at the top of `orbismozi/player/test/plat_null.c`.
 
 ## Licences
 
@@ -84,4 +92,4 @@ PCMozi is under the [MIT licence](LICENSE). It uses FFmpeg (LGPL or GPL,
 depending on the build), SDL 3 (zlib), stb_truetype and stb_image (public
 domain), and two fonts that are linked into the program: DejaVu Sans Bold
 (Bitstream Vera licence) and Noto Sans (SIL Open Font License 1.1). Their
-licence texts are in [assets/fonts](assets/fonts).
+licence texts are beside them, in `orbismozi/player/fonts`.

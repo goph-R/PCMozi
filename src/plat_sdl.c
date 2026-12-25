@@ -493,6 +493,8 @@ int plat_dialog_result(char *out, int out_size)
 
 /* --- files ---------------------------------------------------------------- */
 
+void plat_video_size(int w, int h) { (void)w; (void)h; }      /* a window has no screen modes */
+
 FILE *plat_fopen(const char *path, const char *mode)
 {
 #ifdef _WIN32

@@ -19,6 +19,22 @@
 #define APP_VERSION "dev"
 #endif
 
+/* What the shared player is told about this program: a window that can
+ * take the video's size, and the keys of a keyboard. */
+static const char *const HELP_KEYS[] = { "Left / Right", "Page Down / Page Up", "Home", "Up / Down",
+                                         "Space, Esc, right click", "A", "S", "I", "H / V", "F, F11",
+                                         "F3" };
+static const char *const HELP_DOES[] = { "10 seconds back / forward", "10 minutes back / forward",
+                                         "Back to the start", "Volume", "Pause, this menu", "Next audio track",
+                                         "Next subtitle", "Diagnostics line", "Flip horizontally / vertically",
+                                         "Full screen", "Open a video" };
+static const PlayerSetup SETUP = {
+    .menu = PLAYER_MENU_FIT_WINDOW,
+    .help_keys = HELP_KEYS,
+    .help_does = HELP_DOES,
+    .help_count = 11,
+};
+
 /* Shows the log until a button is pressed: the reason a file did not play
  * would otherwise be lost. */
 static void show_log_until_button(void)
@@ -77,6 +93,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "cannot open the window\n");
         return 1;
     }
+    player_setup(&SETUP);
     snprintf(log_path, sizeof(log_path), "%slog.txt", plat_data_dir());
     osd_log_to_file(log_path);
     osd_log("PCMozi " APP_VERSION " - window %dx%d, system scale %.2f", plat_width(), plat_height(), plat_scale());

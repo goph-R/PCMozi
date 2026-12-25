@@ -12,18 +12,26 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
     libavformat libavcodec libswscale libswresample libavutil)
 find_package(Threads REQUIRED)
 
+# The player itself is Orbis Mozi's, shared by the two programs: the folder
+# player/ of the OrbisMozi repository, which is a git submodule here.
+set(MOZI_PLAYER "${CMAKE_SOURCE_DIR}/orbismozi/player" CACHE PATH "The shared player (OrbisMozi's player/ folder)")
+if(NOT EXISTS "${MOZI_PLAYER}/player.c")
+    message(FATAL_ERROR "The shared player is missing. Run:  git submodule update --init")
+endif()
+
 # Everything but the platform back end and main().
 add_library(core STATIC
-    src/player.c src/menu.c src/osd.c src/ui.c src/font.c src/subfont.c src/extsub.c src/start.c)
-target_include_directories(core PUBLIC src)
-target_include_directories(core SYSTEM PRIVATE third_party)
+    ${MOZI_PLAYER}/player.c ${MOZI_PLAYER}/menu.c ${MOZI_PLAYER}/osd.c ${MOZI_PLAYER}/ui.c
+    ${MOZI_PLAYER}/font.c ${MOZI_PLAYER}/subfont.c ${MOZI_PLAYER}/extsub.c src/start.c)
+target_include_directories(core PUBLIC ${MOZI_PLAYER} src)
+target_include_directories(core SYSTEM PRIVATE ${MOZI_PLAYER}/third_party third_party)
 target_compile_options(core PRIVATE -Wall -Wextra)
 target_link_libraries(core PUBLIC PkgConfig::FFMPEG Threads::Threads m)
 
-# The font files are linked into the program as they are (see src/font.c).
-set(FONT_UI  "${CMAKE_SOURCE_DIR}/assets/fonts/NotoSans-Regular.ttf")
-set(FONT_SUB "${CMAKE_SOURCE_DIR}/assets/fonts/DejaVuSans-Bold.ttf")
-set_source_files_properties(src/font.c PROPERTIES
+# The font files are linked into the program as they are (see the player's font.c).
+set(FONT_UI  "${MOZI_PLAYER}/fonts/NotoSans-Regular.ttf")
+set(FONT_SUB "${MOZI_PLAYER}/fonts/DejaVuSans-Bold.ttf")
+set_source_files_properties(${MOZI_PLAYER}/font.c PROPERTIES
     COMPILE_DEFINITIONS "FONT_UI_FILE=\"${FONT_UI}\";FONT_SUB_FILE=\"${FONT_SUB}\""
     OBJECT_DEPENDS "${FONT_UI};${FONT_SUB}")
 
@@ -60,8 +68,8 @@ if(WIN32)
     set_target_properties(pcmozi PROPERTIES WIN32_EXECUTABLE ON)     # no console window
 endif()
 
-# The test program: no window, no sound card (see test/plat_null.c).
-add_executable(pcmozi_test src/main.c test/plat_null.c)
+# The test program: no window, no sound card (see the player's test/plat_null.c).
+add_executable(pcmozi_test src/main.c ${MOZI_PLAYER}/test/plat_null.c)
 target_compile_definitions(pcmozi_test PRIVATE APP_VERSION="${PROJECT_VERSION}")
 target_compile_options(pcmozi_test PRIVATE -Wall -Wextra)
 target_link_libraries(pcmozi_test PRIVATE core)

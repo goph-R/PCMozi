@@ -80,8 +80,10 @@ it finds one and otherwise downloads and builds a fixed version itself.
 
 ## Where the code comes from
 
-Copied from Orbis Mozi and then changed here. The two projects do not share
-files: PCMozi can change the player freely, and fixes are carried over by hand.
+At first the player was copied from Orbis Mozi and changed here; the table
+shows what the desktop needed. Since 2026-12-25 these files are back in
+Orbis Mozi's `player/` folder and are used from there (see "One player for
+Orbis Mozi and PCMozi" below).
 
 | File | Change |
 |---|---|
@@ -238,63 +240,44 @@ as whole font files.
   "Fit window" are remembered already)
 - a macOS build
 
-## Idea: one player for Orbis Mozi and PCMozi
+## One player for Orbis Mozi and PCMozi
 
-Not decided; written down on 2026-12-03 to come back to.
+Done on 2026-12-25. The player is kept in one place: the `player/` folder of
+the OrbisMozi repository. PCMozi takes that repository in as a git submodule
+(`orbismozi/`), pinned to a commit, so a change in Orbis Mozi cannot break
+PCMozi until PCMozi chooses to update. It was PCMozi's player that was
+carried back, since it was the more general one.
 
-Today the two projects share no files: PCMozi's player was copied from Orbis
-Mozi and has moved on. The idea is to keep the player in one place: in the
-OrbisMozi repository, with PCMozi taking it in as a git submodule pinned to a
-commit, so that a change in Orbis Mozi cannot break PCMozi until PCMozi
-chooses to update.
+Shared: the player, the pause menu, subtitles (text, picture, `.srt`), the
+overlay, text drawing, the test back end.
 
-Worth doing only if Orbis Mozi gets further releases and can be tested on the
-console again afterwards. If it stays at 1.0.0, leave the two as they are.
-
-The more general player is PCMozi's (any picture size, mouse, Repeat,
-settings, sound without clicks), so the work is carrying that version back
-into Orbis Mozi, not the other way round.
-
-Shared (about 2,800 lines): the player, the pause menu, subtitles (text,
-picture, `.srt`), the overlay, text drawing.
-
-Stays separate:
+Separate:
 
 - Orbis Mozi: the PS4 back end, the file list, network shares, the share
   form, the on-screen keyboard
 - PCMozi: the SDL back end, the start picture, the file dialog
 
-Has to become adjustable, because the two differ:
+How the two differ, and where that is said:
 
 | Thing | Orbis Mozi | PCMozi | How |
 |---|---|---|---|
-| Reading the file | local or SMB | local | the player takes an optional "open this path" hook |
-| Picture size | 720 or 1080 lines | the window | `plat_fit_window()` picks the screen mode on the PS4 |
-| Pause menu lines | needs Exit | has Fit window | the back end says which lines apply |
-| Help text | controller names | key names | the back end supplies the table |
-| Mouse, file dialog | none | yes | the PS4 back end answers "nothing" |
-| Fonts | ready-made glyph files | font files, any size | font files on both is simplest and drops two build scripts; the text on the PS4 may look slightly different |
+| Reading the file | local or SMB | local | `PlayerFiles` in the setup |
+| Screen size | 720 or 1080 lines | the window | `plat_video_size()` picks the mode on the PS4 |
+| Pause menu lines | Continue, Rewind, Exit | Fit window | `PlayerSetup.menu` |
+| Help text | controller names | key names | `PlayerSetup.help_*` |
+| Decoder threads | 4, or 6 above 720p | as many as cores | `PlayerSetup.video_threads*` |
+| Size of menu and overlay | follows the screen mode | follows the system's size setting | `ui_follow_screen()` |
+| Mouse, file dialog, window title | none | yes | the PS4 back end answers "nothing" |
 
-What Orbis Mozi would gain at once: Repeat, remembered settings, sound that
-does not click when it breaks off (the PS4 very likely has that click too;
-not checked), and every later fix to the player.
-
-Cost and risk: about a day of work. The logic can be checked on Linux with
-the test program (Orbis Mozi's `make host`), but nothing can be run on the
-PS4 from the development machine: a released, working 1.0.0 gets its player
-replaced, and the test on the console is the main risk.
-
-In two steps, so that Orbis Mozi is confirmed on the console before PCMozi
-depends on it:
-
-1. Move the shared player into Orbis Mozi (PCMozi's version, with the
-   adjustable parts above); test on the PS4.
-2. Switch PCMozi to the submodule and delete its own copies.
+Working on a change that touches both: build PCMozi with
+`-DMOZI_PLAYER=../PS4-Player/player`, try both test programs, commit in
+Orbis Mozi first, then move the submodule here.
 
 ## Decisions
 
 1. SDL 3, built by CMake when it is not installed.
-2. The sources are copied; the two projects share no files.
+2. The sources are copied; the two projects share no files. (Replaced by
+   decision 12.)
 3. The picture is drawn at the window's real size. Resizing the window to the
    video's size comes later.
 4. The Windows build uses MinGW-w64.
@@ -309,3 +292,4 @@ depends on it:
     "Fit window" does not.
 11. No "Exit" in the pause menu: closing the window (or Q) ends the
     program, F3 opens another video.
+12. The player is shared: Orbis Mozi's `player/` folder, a git submodule here.
