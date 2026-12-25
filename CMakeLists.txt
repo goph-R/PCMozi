@@ -22,7 +22,7 @@ endif()
 # Everything but the platform back end and main().
 add_library(core STATIC
     ${MOZI_PLAYER}/player.c ${MOZI_PLAYER}/menu.c ${MOZI_PLAYER}/osd.c ${MOZI_PLAYER}/ui.c
-    ${MOZI_PLAYER}/font.c ${MOZI_PLAYER}/subfont.c ${MOZI_PLAYER}/extsub.c src/start.c)
+    ${MOZI_PLAYER}/font.c ${MOZI_PLAYER}/subfont.c ${MOZI_PLAYER}/extsub.c ${MOZI_PLAYER}/shot.c src/start.c)
 target_include_directories(core PUBLIC ${MOZI_PLAYER} src)
 target_include_directories(core SYSTEM PRIVATE ${MOZI_PLAYER}/third_party third_party)
 target_compile_options(core PRIVATE -Wall -Wextra)

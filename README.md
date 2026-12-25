@@ -48,9 +48,15 @@ build/pcmozi               # start picture; F3 opens the file dialog
 | S | OPTIONS | next subtitle, then off | |
 | I | Triangle | diagnostics line | |
 | H / V | | flip the picture horizontally / vertically | |
+| F12 | | screenshot | |
 | F3 | | open another video | open another video |
 | F, F11, Alt+Enter, double click | | full screen on / off | full screen on / off |
 | Q, closing the window | | quit, position remembered | quit |
+
+A screenshot is the video's picture in its own size, as a PNG file, without
+the overlay or subtitles. It goes to the system's folder for screenshots or,
+where there is none, to the one for pictures, named after the video and the
+position, like `Film 0-41-07.png`.
 
 The mouse: moving it to the bottom of the window (from the position bar's
 place down to the edge) shows the overlay until it moves away again, and a
@@ -64,7 +70,7 @@ The pause menu:
 |---|---|
 | Subtitles | off, the subtitle file, or one of the tracks |
 | Audio | one of the audio tracks |
-| Picture | Fit, Fill or Stretch; Flip horizontally and Flip vertically, each no / yes |
+| Picture | Screenshot; Fit, Fill or Stretch; Flip horizontally and Flip vertically, each no / yes |
 | Fit window: no / yes | yes: the window takes the video's own size, now and whenever a video starts (smaller if the screen has no room) |
 | Repeat: no / yes | yes: the video starts again at its end |
 | Help | the keys |

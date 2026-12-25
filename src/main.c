@@ -22,17 +22,17 @@
 /* What the shared player is told about this program: a window that can
  * take the video's size, and the keys of a keyboard. */
 static const char *const HELP_KEYS[] = { "Left / Right", "Page Down / Page Up", "Home", "Up / Down",
-                                         "Space, Esc, right click", "A", "S", "I", "H / V", "F, F11",
-                                         "F3" };
+                                         "Space, Esc, right click", "A", "S", "I", "H / V", "F12",
+                                         "F, F11", "F3" };
 static const char *const HELP_DOES[] = { "10 seconds back / forward", "10 minutes back / forward",
                                          "Back to the start", "Volume", "Pause, this menu", "Next audio track",
                                          "Next subtitle", "Diagnostics line", "Flip horizontally / vertically",
-                                         "Full screen", "Open a video" };
+                                         "Screenshot", "Full screen", "Open a video" };
 static const PlayerSetup SETUP = {
     .menu = PLAYER_MENU_FIT_WINDOW,
     .help_keys = HELP_KEYS,
     .help_does = HELP_DOES,
-    .help_count = 11,
+    .help_count = 12,
 };
 
 /* Shows the log until a button is pressed: the reason a file did not play

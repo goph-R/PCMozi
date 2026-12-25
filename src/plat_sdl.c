@@ -225,6 +225,7 @@ static unsigned key_button(SDL_Scancode code)
     case SDL_SCANCODE_HOME:     return PAD_HOME;
     case SDL_SCANCODE_H:        return PAD_FLIP_H;
     case SDL_SCANCODE_V:        return PAD_FLIP_V;
+    case SDL_SCANCODE_F12:      return PAD_SHOT;
     default:                    return 0;
     }
 }
@@ -507,6 +508,24 @@ FILE *plat_fopen(const char *path, const char *mode)
 #else
     return fopen(path, mode);
 #endif
+}
+
+/* The system's folder for screenshots; where there is none, the one for
+ * pictures; without that, the program's own folder. */
+const char *plat_shots_dir(void)
+{
+    static char dir[1024];
+
+    if (!dir[0]) {
+        const char *folder = SDL_GetUserFolder(SDL_FOLDER_SCREENSHOTS);
+        if (!folder)
+            folder = SDL_GetUserFolder(SDL_FOLDER_PICTURES);
+        if (folder && SDL_CreateDirectory(folder))      /* true as well if it is there already */
+            snprintf(dir, sizeof(dir), "%s", folder);
+        else
+            snprintf(dir, sizeof(dir), "%s", plat_data_dir());
+    }
+    return dir;
 }
 
 const char *plat_data_dir(void)
