@@ -1,0 +1,3 @@
+[submodule "orbismozi"]
+	path = orbismozi
+	url = git@github.com:goph-R/OrbisMozi.git
