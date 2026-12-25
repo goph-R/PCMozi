@@ -151,7 +151,7 @@ the time spent, and scaling on several threads is the remedy if it is needed.
 | Left / Right | D-pad left / right | 10 seconds back / forward | |
 | Page Down / Page Up | L1 / R1 | 10 minutes back / forward | |
 | Home | Back | back to the start | |
-| Up / Down | D-pad up / down | volume | move |
+| Up / Down, mouse wheel | D-pad up / down | volume | move |
 | Space, Esc, right click | Circle | pause and open the menu | back, on with the video |
 | Enter | Cross | show the overlay | choose |
 | A | Square | next audio track | |

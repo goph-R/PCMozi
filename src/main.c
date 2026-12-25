@@ -21,7 +21,7 @@
 
 /* What the shared player is told about this program: a window that can
  * take the video's size, and the keys of a keyboard. */
-static const char *const HELP_KEYS[] = { "Left / Right", "Page Down / Page Up", "Home", "Up / Down",
+static const char *const HELP_KEYS[] = { "Left / Right", "Page Down / Page Up", "Home", "Up / Down, wheel",
                                          "Space, Esc, right click", "A", "S", "I", "H / V", "F12",
                                          "F, F11", "F3" };
 static const char *const HELP_DOES[] = { "10 seconds back / forward", "10 minutes back / forward",
